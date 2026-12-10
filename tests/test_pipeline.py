@@ -263,6 +263,17 @@ def test_return_details_fetched_for_top_offers(storage):
     assert sum(o.inbound is not None for o in summary.options) == 3
 
 
+def test_auto_budget_uses_quota_reset_day():
+    from flight_tracker.cli import apply_auto_budgets, days_until_reset
+    assert days_until_reset(date(2026, 12, 10), 21) == 11
+    assert days_until_reset(date(2026, 12, 21), 21) == 31  # renews today -> next renewal in January
+    assert days_until_reset(date(2026, 12, 25), 21) == 27
+    assert days_until_reset(date(2027, 1, 30), 31) == 1 and days_until_reset(date(2027, 2, 1), 31) == 27
+    cfg = parse_config(base_raw(strategy={"budget": "auto", "quota_reset_day": 21}), today=TODAY)
+    apply_auto_budgets(cfg, [Quota(250, today=TODAY)], date(2026, 11, 21))
+    assert cfg.trips[0].strategy.budget == 8  # (250 - 10) / 30 days, not / 10 days to Dec 1
+
+
 def test_auto_budget_leaves_room_for_return_details():
     from flight_tracker.cli import apply_auto_budgets
     cfg = parse_config(base_raw(strategy={"budget": "auto", "return_details": 5}), today=TODAY)
