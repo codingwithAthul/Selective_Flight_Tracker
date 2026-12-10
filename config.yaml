@@ -61,3 +61,27 @@ trips:
       nights_samples: 2
       refine_top_k: 3
       refine_radius_days: 1
+
+  - name: Vancouver to Kochi (last-minute)
+    code: T2                      # report folder: "Report/T2 Vancouver - Kochi (Round)"
+    from_name: Vancouver
+    to_name: Kochi
+    origin: [YVR]
+    destination: [COK]
+    trip_type: round_trip
+    depart_window:                # Athul (Dec 9): anything cheap leaving this week or next
+      start: 2026-12-11
+      end: 2026-12-20
+    return_window:                # back 1st/2nd week of Jan; centred on Jan 5-6, the cheapest returns seen so far
+      start: 2027-01-02
+      end: 2027-01-09
+    adults: 1
+    cabin: economy
+    strategy:
+      mode: smart
+      budget: 6                   # the monthly quota is down to its 10-search reserve; this run spends it
+      return_details: 3           # return flights for the top 3 (1 extra search each)
+      sample_every_days: 2
+      nights_samples: 1
+      refine_top_k: 1
+      refine_radius_days: 1
