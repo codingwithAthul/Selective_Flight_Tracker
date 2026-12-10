@@ -64,6 +64,7 @@ trips:
 
   - name: Vancouver to Kochi (last-minute)
     code: T2                      # report folder: "Report/T2 Vancouver - Kochi (Round)"
+    enabled: false                # one-off run on 2026-12-10; the quota is spent until it resets (~Dec 21)
     from_name: Vancouver
     to_name: Kochi
     origin: [YVR]
