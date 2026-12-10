@@ -55,6 +55,7 @@ trips:
       mode: smart
       budget: auto                # spend SerpApi's remaining monthly quota evenly (Free Plan = 250/month)
       auto_reserve: 10            # keep 10 searches a month for manual runs / key checks
+      quota_reset_day: 21         # SerpApi renews the free 250 on the 21st (the sign-up day), not the 1st
       rotate_daily: true          # shift the sampled dates daily so every date pair gets checked
       return_details: 5           # fetch the return flights for the top 5 (1 extra search each)
       sample_every_days: 3
