@@ -14,9 +14,9 @@ Commands
 from __future__ import annotations
 
 import argparse
+import calendar
 import logging
 import sys
-import calendar
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Optional
