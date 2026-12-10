@@ -14,6 +14,7 @@ Commands
 from __future__ import annotations
 
 import argparse
+import calendar
 import logging
 import sys
 from datetime import date, datetime, timezone
@@ -75,9 +76,19 @@ def build_providers(cfg: Config, override: Optional[str], run_date: date) -> lis
     return ready
 
 
+def days_until_reset(d: date, reset_day: int = 1) -> int:
+    """Days from today (inclusive) until the quota renews on `reset_day` of the month."""
+    def on(year: int, month: int) -> date:
+        last = calendar.monthrange(year, month)[1]
+        return date(year, month, min(reset_day, last))
+    nxt = on(d.year, d.month)
+    if nxt <= d:
+        nxt = on(d.year + (d.month == 12), d.month % 12 + 1)
+    return (nxt - d).days
+
+
 def days_left_in_month(d: date) -> int:
-    nxt = date(d.year + (d.month == 12), d.month % 12 + 1, 1)
-    return (nxt - d).days  # including today
+    return days_until_reset(d, 1)
 
 
 def apply_auto_budgets(cfg: Config, providers: list[Provider], run_date: date) -> None:
@@ -101,14 +112,15 @@ def apply_auto_budgets(cfg: Config, providers: list[Provider], run_date: date) -
         log.warning("auto budget: no quota available, using each trip's fallback budget")
         return
     reserve = max(t.strategy.auto_reserve for t in auto)
-    per_day = max(0, left - reserve) // days_left_in_month(run_date)
+    days = days_until_reset(run_date, auto[0].strategy.quota_reset_day)
+    per_day = max(0, left - reserve) // days
     share = per_day // len(auto)
     for t in auto:
         # Return-flight lookups come out of the same quota.
         extra = t.strategy.return_details if t.is_round_trip else 0
         t.strategy.budget = max(1, share - extra) if left > reserve else 0
-    log.info("auto budget: %d searches left, %d days left in month -> %d per trip today",
-             left, days_left_in_month(run_date), share)
+    log.info("auto budget: %d searches left, %d days until the quota renews -> %d per trip today",
+             left, days, share)
 
 
 def build_verifier(cfg: Config, args, run_date: date) -> Optional[Provider]:

@@ -59,6 +59,7 @@ class Strategy:
     budget: int = 60  # max provider searches for this trip per run (per provider)
     budget_auto: bool = False  # budget: auto -> spread the provider's remaining monthly quota over the days left
     auto_reserve: int = 10  # searches kept back each month for manual runs and key checks
+    quota_reset_day: int = 1  # day of the month the provider's quota renews (SerpApi: your sign-up day)
     sample_every_days: int = 3
     nights_samples: int = 3  # how many stay lengths to sample in phase 1
     refine_top_k: int = 5
@@ -217,6 +218,8 @@ def _parse_strategy(raw: dict, where: str) -> Strategy:
     if auto:
         raw["budget"] = 7  # fallback when the quota can't be read
     s = Strategy(**raw, budget_auto=auto)
+    if not 1 <= s.quota_reset_day <= 31:
+        raise ConfigError(f"{where}.quota_reset_day must be between 1 and 31")
     if not isinstance(s.budget, int):
         raise ConfigError(f"{where}.budget must be a whole number or 'auto'")
     if s.mode not in {"smart", "exhaustive"}:

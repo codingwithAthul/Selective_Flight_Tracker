@@ -58,6 +58,7 @@ rejected, so typos fail loudly. Check your config at any time with
 | `mode` | `smart` | `smart` = sample then zoom; `exhaustive` = every combination (evenly thinned to fit the budget) |
 | `budget` | `60` | Max searches **per provider** for this trip per day, or `auto`: spread the provider's remaining monthly quota (read from SerpApi's free account endpoint) evenly over the days left in the month, shared across auto trips. Falls back to 7 if the quota can't be read. |
 | `auto_reserve` | `10` | With `budget: auto`, searches held back each month for manual runs and key checks |
+| `quota_reset_day` | `1` | With `budget: auto`, the day of the month the provider's quota renews. SerpApi renews on your sign-up day (see its dashboard), so set it to that |
 | `sample_every_days` | `3` | Phase-1 departure-date step (auto-widened to fit) |
 | `nights_samples` | `3` | Phase-1 stay lengths spread across `[min, max]` |
 | `refine_top_k` | `5` | Phase-2 seeds (the cheapest phase-1 combos) |
